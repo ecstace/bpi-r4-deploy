@@ -12,8 +12,14 @@ WIFI_PATCHES="
 
 board_tree() {
 	local b=$REPO/boards/bpi-r4
+	local crypto_config=$REPO/mtk-openwrt-feeds/feed/kernel/crypto-eip/Config.in
 
 	add_common_tree_patches
+	# The feed only exposes inline EIP for RFB targets; BPI-R4 uses the same MT7988 block.
+	if ! grep -qF 'TARGET_DEVICE_mediatek_filogic_DEVICE_bananapi_bpi-r4' "$crypto_config"; then
+		sed -i '/depends on TARGET_mediatek_mt7988 ||/ s/$/ || TARGET_DEVICE_mediatek_filogic_DEVICE_bananapi_bpi-r4/' "$crypto_config"
+	fi
+	grep -qF 'TARGET_DEVICE_mediatek_filogic_DEVICE_bananapi_bpi-r4' "$crypto_config"
 	\cp "$b"/patches/uboot/*.patch package/boot/uboot-mediatek/patches/
 	\cp "$b"/patches/target/*.patch target/linux/mediatek/patches-6.12/
 	\cp "$b/filogic.mk" target/linux/mediatek/image/filogic.mk
