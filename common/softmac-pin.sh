@@ -15,16 +15,25 @@
 
 softmac_pin() {
 	mk=$1/Makefile
-	sed -i -e "s/^PKG_SOURCE_VERSION:=mp4\.3-6\.12$/PKG_SOURCE_VERSION:=$2/" \
-	       -e "s/^PKG_VERSION:=4\.3\.6\.12$/PKG_VERSION:=4.3.6.12~$(echo "$2" | cut -c1-8)/" "$mk"
-	if ! grep -q "^PKG_SOURCE_VERSION:=$2$" "$mk"; then
-		echo "softmac-pin: $mk has no mp4.3-6.12 source to pin" >&2
-		exit 1
-	fi
-	# The tarball has no hash, so its name in dl/ is the only thing that keeps an
-	# older commit from being reused: the commit must be in PKG_VERSION too.
-	if ! grep -q "^PKG_VERSION:=4\.3\.6\.12~$(echo "$2" | cut -c1-8)$" "$mk"; then
-		echo "softmac-pin: $mk has no PKG_VERSION 4.3.6.12 to tag with the commit" >&2
+	if grep -q '^PKG_SOURCE_VERSION:=mp4\.3-6\.12$' "$mk"; then
+		sed -i -e "s/^PKG_SOURCE_VERSION:=mp4\.3-6\.12$/PKG_SOURCE_VERSION:=$2/" \
+		       -e "s/^PKG_VERSION:=4\.3\.6\.12$/PKG_VERSION:=4.3.6.12~$(echo "$2" | cut -c1-8)/" "$mk"
+		if ! grep -q "^PKG_SOURCE_VERSION:=$2$" "$mk"; then
+			echo "softmac-pin: failed to pin $mk to $2" >&2
+			exit 1
+		fi
+			if grep -Eq '^PKG_SOURCE_PROTO:=git$' "$mk" &&
+	   grep -Eq '^PKG_SOURCE_VERSION:=[0-9a-f]{40}$' "$mk"; then
+		echo "softmac-pin: $mk already uses a fixed git commit"
+	elif grep -Eq '^PKG_HASH:=[0-9a-f]{64}$' "$mk"; then
+		echo "softmac-pin: $mk already verifies its source archive"
+	elif ! grep -q '^PKG_SOURCE' "$mk"; then
+		echo "softmac-pin: $mk has no external source to pin"
+	else
+		echo "softmac-pin: $mk has an unrecognized or unpinned source" >&2
+			exit 1
+		fi
+		return
 		exit 1
 	fi
 }
