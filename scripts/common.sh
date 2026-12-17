@@ -42,14 +42,10 @@ add_kernel_patches() {
 	\cp "$REPO"/common/patches/kernel/*.patch \
 		mtk-openwrt-feeds/25.12/files/target/linux/mediatek/patches-6.12/
 
-	# MTK feed 8074fe5b (2026-11-03) replaces the Aeonsemi AS21xxx driver with
-	# v2.5.3 (as2xxxx.c). On the BPI-R4 Pro 8X the Combo LAN port (Aeonsemi PHY
-	# behind MxL862xx port 5, mxl_lan5) then gets a 1G copper link but passes no
-	# frames from the link partner (rx_packets stays 0, in and out of the bridge);
-	# the previous driver passes them. Keep the previous driver: drop the update
-	# patch. The firmware (as21x1x_fw.bin, now in package as2xxxx-firmware) and
-	# CONFIG_AS21XXX_PHY are unchanged, so nothing else has to follow.
-	#rm -f mtk-openwrt-feeds/25.12/files/target/linux/mediatek/patches-6.12/999-ephy-as21xxx-02-update-driver-to-v2.5.3.patch
+	# AS21xxx: MTK's driver updates (patches 02 and 03) are applied.
+	# 2.5.3 passed no traffic on the Pro 8X Combo LAN port; retest that port
+	# before publishing a Pro 8X image. To go back to the previous driver,
+	# remove both 02 and 03, since 03 depends on 02.
 
 	# MTK ea0e568e removed the Aquantia firmware package, but the
 	# autobuild rules still build these files into the kernel.
