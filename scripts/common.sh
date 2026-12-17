@@ -50,6 +50,11 @@ add_kernel_patches() {
 	# patch. The firmware (as21x1x_fw.bin, now in package as2xxxx-firmware) and
 	# CONFIG_AS21XXX_PHY are unchanged, so nothing else has to follow.
 	#rm -f mtk-openwrt-feeds/25.12/files/target/linux/mediatek/patches-6.12/999-ephy-as21xxx-02-update-driver-to-v2.5.3.patch
+
+	# MTK ea0e568e removed the Aquantia firmware package, but the
+	# autobuild rules still build these files into the kernel.
+	git -C mtk-openwrt-feeds checkout ea0e568e7a5b8d0ea309b6924cfbcf28c979b25e^ -- \
+		autobuild/unified/global/common/files/package/kernel/aqr10g-phy-fw
 }
 
 # Since MTK feed c21f3b36 mt76/mac80211/hostapd come from
